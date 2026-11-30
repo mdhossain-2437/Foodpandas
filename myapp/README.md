@@ -230,7 +230,9 @@ firebase deploy --only firestore:rules,firestore:indexes --project foodpandas-f2
    the sections below. Use a project-specific ignored `.env.foodpandas-f2e83`
    file or the Firebase CLI prompt for any configured Firebase function values
    (`AI_MODEL`, `AI_DAILY_REQUEST_LIMIT`, `ENFORCE_APP_CHECK`; press Enter to
-   accept the defaults).
+   accept the defaults). Every Functions deploy, including `--only` deploys of
+   the payment functions, needs these values and the `GEMINI_API_KEY` secret;
+   in a non-interactive terminal the CLI stops instead of prompting.
 
    ```powershell
    firebase login
@@ -355,10 +357,14 @@ cart. It is the first AI feature and sets the pattern for later ones:
   live model before changing the prompt or model, and bump `PROMPT_VERSION`
   when the prompt changes.
 
-Setup:
+Setup: use a Gemini API key from a Google AI Studio project with billing
+enabled. On the free tier, Google may use prompts and responses to improve its
+products and human reviewers may read them, and only paid keys may serve users
+in the EEA, Switzerland or the UK
+([Gemini API terms](https://ai.google.dev/gemini-api/terms)).
 
 ```shell
-# Create a key in Google AI Studio, then store it as a Functions secret.
+# Store the key as a Functions secret, then deploy.
 firebase functions:secrets:set GEMINI_API_KEY --project foodpandas-f2e83
 firebase deploy --only functions:menuAssistant --project foodpandas-f2e83
 ```
