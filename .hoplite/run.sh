@@ -3,13 +3,13 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-FLUTTER_ROOT="${FLUTTER_ROOT:-/opt/flutter}"
+FLUTTER_SDK="${HOPLITE_FLUTTER_ROOT:-/opt/flutter}"
 PORT="${PORT:-3000}"
 
-if [ ! -x "$FLUTTER_ROOT/bin/flutter" ]; then
+if [ ! -x "$FLUTTER_SDK/bin/flutter" ]; then
   bash "$REPO_ROOT/.hoplite/setup.sh"
 fi
-export PATH="$FLUTTER_ROOT/bin:$PATH"
+export PATH="$FLUTTER_SDK/bin:$PATH"
 
 cd "$REPO_ROOT/myapp"
 flutter build web --release

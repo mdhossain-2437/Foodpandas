@@ -227,12 +227,12 @@ firebase deploy --only firestore:rules,firestore:indexes --project foodpandas-f2
 3. Install Firebase CLI, sign in, and deploy the Cloud Functions:
 
    Before deploying Functions, configure the Firebase, Xendit and AI settings in
-   the sections below. Use a project-specific ignored `.env.foodpandas-f2e83`
-   file or the Firebase CLI prompt for any configured Firebase function values
-   (`AI_MODEL`, `AI_DAILY_REQUEST_LIMIT`, `ENFORCE_APP_CHECK`; press Enter to
-   accept the defaults). Every Functions deploy, including `--only` deploys of
-   the payment functions, needs these values and the `GEMINI_API_KEY` secret;
-   in a non-interactive terminal the CLI stops instead of prompting.
+   the sections below. The non-secret function settings (`AI_MODEL`,
+   `AI_DAILY_REQUEST_LIMIT`, `ENFORCE_APP_CHECK`) live in the committed
+   `functions/.env.foodpandas-f2e83`; edit that file to change them and never
+   put secrets in it. Every Functions deploy, including `--only` deploys of the
+   payment functions, needs the `GEMINI_API_KEY` secret to exist; in a
+   non-interactive terminal the CLI stops instead of prompting for it.
 
    ```powershell
    firebase login
@@ -369,7 +369,8 @@ firebase functions:secrets:set GEMINI_API_KEY --project foodpandas-f2e83
 firebase deploy --only functions:menuAssistant --project foodpandas-f2e83
 ```
 
-`AI_MODEL` defaults to the stable `gemini-3.6-flash`. Pin stable model IDs and
+`AI_MODEL` (set in `functions/.env.foodpandas-f2e83`) is the stable
+`gemini-3.6-flash`. Pin stable model IDs and
 check the [Gemini deprecation schedule](https://ai.google.dev/gemini-api/docs/deprecations)
 before a model is retired. Local development:
 
@@ -399,9 +400,9 @@ Pass these with `--dart-define` (or `--dart-define-from-file`):
    reCAPTCHA Enterprise key (web) under **App Check** in the Firebase console.
 2. Ship builds with `--dart-define=ENABLE_APP_CHECK=true` (plus the web site
    key) and watch the App Check request metrics.
-3. Once most traffic is verified, set `ENFORCE_APP_CHECK=true` for the
-   Functions and redeploy; `createOrder` and `menuAssistant` then reject
-   unverified clients.
+3. Once most traffic is verified, set `ENFORCE_APP_CHECK=true` in
+   `functions/.env.foodpandas-f2e83` and redeploy Functions; `createOrder` and
+   `menuAssistant` then reject unverified clients.
 
 ### Crash reporting
 
@@ -439,6 +440,10 @@ immediately:
 flutter build web --release --dart-define=FCM_VAPID_KEY=YOUR_PUBLIC_VAPID_KEY
 firebase deploy --only hosting --project foodpandas-f2e83
 ```
+
+Because `firebase.json` now includes Hosting, a plain `firebase deploy` also
+publishes the web app and fails before releasing anything if `build/web` is
+missing. Build the web app first or pass `--only`.
 
 ### Local emulators
 
